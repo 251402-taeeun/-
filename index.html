@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>동물 타겟 게임! (하드모드)</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #fff9e6; /* 따뜻한 노란 톤 */
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #game-info {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        #game-area {
+            position: relative;
+            width: 600px;
+            height: 450px;
+            background-color: #a8e6cf; /* 숲 느낌의 연두색 */
+            border: 8px solid #56ab2f;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .target {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            font-size: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: popUp 0.3s ease-out; /* 튀어나오는 느낌의 애니메이션 */
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 24px;
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        #start-btn:hover {
+            background-color: #e67e22;
+            transform: translateY(-3px);
+        }
+
+        .bonus-text {
+            position: absolute;
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 35px;
+            pointer-events: none;
+            animation: fadeUp 0.5s forwards;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+            to { opacity: 0; transform: translate(-50%, -50%) translateY(-50px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-info">
+        점수: <span id="score">0</span> | 시간: <span id="time">10</span>초
+    </div>
+
+    <div id="game-area"></div>
+
+    <button id="start-btn">게임 시작!</button>
+
+    <script>
+        const gameArea = document.getElementById('game-area');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const startBtn = document.getElementById('start-btn');
+
+        let score = 0;
+        let timeLeft = 10;
+        let gameActive = false;
+        let spawnTimeout;
+
+        const animals = [
+            { icon: '🐶', point: 1 },
+            { icon: '🐱', point: 1 },
+            { icon: '🦒', point: 1 },
+            { icon: '🦁', point: 1 },
+            { icon: '🐯', point: 10 } // 호랑이 보너스 10점!
+        ];
+
+        function startGame() {
+            score = 0;
+            timeLeft = 10;
+            gameActive = true;
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = timeLeft;
+            startBtn.style.display = 'none';
+
+            const timer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    endGame();
+                }
+            }, 1000);
+
+            spawnAnimal();
+        }
+
+        function spawnAnimal() {
+            if (!gameActive) return;
+
+            // 이전 동물 지우기
+            gameArea.innerHTML = '';
+
+            const animalData = animals[Math.floor(Math.random() * animals.length)];
+            const animal = document.createElement('div');
+            animal.className = 'target';
+            animal.textContent = animalData.icon;
+
+            const maxX = gameArea.clientWidth - 90;
+            const maxY = gameArea.clientHeight - 90;
+            animal.style.left = Math.random() * maxX + 'px';
+            animal.style.top = Math.random() * maxY + 'px';
+
+            animal.onclick = (e) => {
+                e.stopPropagation(); // 이벤트 전파 방지
+                score += animalData.point;
+                scoreDisplay.textContent = score;
+
+                if (animalData.icon === '🐯') {
+                    showEffect(e.clientX, e.clientY, "+10!");
+                }
+                
+                gameArea.innerHTML = '';
+                clearTimeout(spawnTimeout);
+                spawnAnimal(); // 클릭 시 즉시 다음 동물 소환
+            };
+
+            gameArea.appendChild(animal);
+
+            // 핵심 수정 포인트: 0.5초 뒤에 다음 동물로 교체
+            spawnTimeout = setTimeout(() => {
+                if (gameActive) spawnAnimal();
+            }, 500); 
+        }
+
+        function showEffect(x, y, text) {
+            const effect = document.createElement('div');
+            effect.className = 'bonus-text';
+            effect.textContent = text;
+            effect.style.left = (x - gameArea.offsetLeft) + 'px';
+            effect.style.top = (y - gameArea.offsetTop) + 'px';
+            gameArea.appendChild(effect);
+            setTimeout(() => effect.remove(), 500);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearTimeout(spawnTimeout);
+            gameArea.innerHTML = '';
+            startBtn.style.display = 'block';
+            alert(`게임 종료! 총점은 ${score}점입니다!`);
+        }
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
