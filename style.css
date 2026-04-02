@@ -1,0 +1,83 @@
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #eef2f3;
+    font-family: 'Malgun Gothic', sans-serif;
+    overflow: hidden;
+    user-select: none;
+}
+
+#game-info {
+    display: flex;
+    gap: 30px;
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+
+#game-area {
+    position: relative;
+    width: 600px;
+    height: 400px;
+    background: #76b852; /* 풀밭 느낌 */
+    border: 10px solid #4e7d34;
+    border-radius: 20px;
+    cursor: crosshair;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.target {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    font-size: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    animation: pop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes pop {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+
+#start-btn {
+    margin-top: 30px;
+    padding: 12px 40px;
+    font-size: 20px;
+    font-weight: bold;
+    color: white;
+    background-color: #e67e22;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#start-btn:hover {
+    background-color: #d35400;
+    transform: scale(1.05);
+}
+
+/* 보너스 점수 텍스트 애니메이션 */
+.bonus-popup {
+    position: absolute;
+    color: #f1c40f;
+    font-size: 30px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000;
+    pointer-events: none;
+    animation: floatUp 0.6s ease-out forwards;
+}
+
+@keyframes floatUp {
+    from { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+    to { opacity: 0; transform: translate(-50%, -50%) translateY(-60px); }
+}
